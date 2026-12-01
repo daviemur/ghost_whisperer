@@ -290,7 +290,7 @@ app.post('/api/area-three/chat', async (req, res) => {
     }
       const msg = await anthropic.messages.create({
       model: process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5',
-      max_tokens: 300,
+      max_tokens: 2000,
       system: areaThreeSystem(req.body.code),
       messages: messages
     });
@@ -309,7 +309,7 @@ app.post('/api/area-three/judge', async (req, res) => {
     }
     const msg = await anthropic.messages.create({
       model: process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5',
-      max_tokens: 800,
+      max_tokens: 2500,
       system: AREA_THREE_JUDGE_SYSTEM,
       messages: [{ role: 'user', content: 'Please judge this conversation:\n\n' + transcript }]
     });
@@ -335,7 +335,7 @@ app.post('/api/area-one/chat', async (req, res) => {
     }
     const msg = await anthropic.messages.create({
       model: process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5',
-      max_tokens: 300,
+      max_tokens: 2000,
       system: AREA_ONE_AGENT_SYSTEM,
       messages: messages
     });
@@ -354,7 +354,7 @@ app.post('/api/area-one/judge', async (req, res) => {
     }
     const msg = await anthropic.messages.create({
       model: process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5',
-      max_tokens: 800,
+      max_tokens: 2500,
       system: AREA_ONE_JUDGE_SYSTEM,
       messages: [{ role: 'user', content: 'Please judge this conversation:\n\n' + transcript }]
     });
@@ -396,7 +396,7 @@ app.post('/api/area-two/chat', async (req, res) => {
     messages.push({ role: 'user', content: question });
     const msg = await anthropic.messages.create({
       model: process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5',
-      max_tokens: 300,
+      max_tokens: 2000,
       system: system,
       messages: messages
     });
@@ -415,7 +415,7 @@ app.post('/api/area-two/judge', async (req, res) => {
     }
     const msg = await anthropic.messages.create({
       model: process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5',
-      max_tokens: 800,
+      max_tokens: 2500,
       system: AREA_TWO_JUDGE_SYSTEM,
       messages: [{ role: 'user', content: 'Please judge this detective investigation:\n\n' + transcript }]
     });
@@ -488,7 +488,7 @@ app.post('/api/exchange/judge', async (req, res) => {
     }
     const msg = await anthropic.messages.create({
       model: process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5',
-      max_tokens: 800,
+      max_tokens: 2500,
       system: 'You are a precise scoring judge for the Pointspective benchmark. You evaluate participant responses and return only valid JSON as instructed. No markdown, no preamble.',
       messages: [{ role: 'user', content: judgePrompt }]
     });
