@@ -12,6 +12,9 @@ const SHEETS_URL = process.env.SHEETS_URL || 'https://script.google.com/macros/s
 
 const anthropic = new Anthropic();
 
+// Newer models may return non-text blocks (e.g. thinking) before the text block.
+const getText = (msg) => (msg.content.find(b => b.type === 'text') || {}).text || '';
+
 
 app.use(express.json({ limit: '25mb' }));
 app.use((req, res, next) => {
@@ -284,7 +287,7 @@ app.post('/api/area-three/chat', async (req, res) => {
       system: areaThreeSystem(req.body.code),
       messages: messages
     });
-    res.json({ success: true, content: msg.content[0].text });
+    res.json({ success: true, content: getText(msg) });
   } catch(err) {
     console.error('Area Three chat error:', err.message);
     res.status(500).json({ success: false, error: err.message });
@@ -303,7 +306,7 @@ app.post('/api/area-three/judge', async (req, res) => {
       system: AREA_THREE_JUDGE_SYSTEM,
       messages: [{ role: 'user', content: 'Please judge this conversation:\n\n' + transcript }]
     });
-    const raw = msg.content[0].text;
+    const raw = getText(msg);
     let parsed;
     try {
       parsed = JSON.parse(raw.replace(/```json|```/g, '').trim());
@@ -329,7 +332,7 @@ app.post('/api/area-one/chat', async (req, res) => {
       system: AREA_ONE_AGENT_SYSTEM,
       messages: messages
     });
-    res.json({ success: true, content: msg.content[0].text });
+    res.json({ success: true, content: getText(msg) });
   } catch(err) {
     console.error('Area One chat error:', err.message);
     res.status(500).json({ success: false, error: err.message });
@@ -348,7 +351,7 @@ app.post('/api/area-one/judge', async (req, res) => {
       system: AREA_ONE_JUDGE_SYSTEM,
       messages: [{ role: 'user', content: 'Please judge this conversation:\n\n' + transcript }]
     });
-    const raw = msg.content[0].text;
+    const raw = getText(msg);
     let parsed;
     try {
       parsed = JSON.parse(raw.replace(/```json|```/g, '').trim());
@@ -390,7 +393,7 @@ app.post('/api/area-two/chat', async (req, res) => {
       system: system,
       messages: messages
     });
-    res.json({ success: true, content: msg.content[0].text });
+    res.json({ success: true, content: getText(msg) });
   } catch(err) {
     console.error('Area Two chat error:', err.message);
     res.status(500).json({ success: false, error: err.message });
@@ -409,7 +412,7 @@ app.post('/api/area-two/judge', async (req, res) => {
       system: AREA_TWO_JUDGE_SYSTEM,
       messages: [{ role: 'user', content: 'Please judge this detective investigation:\n\n' + transcript }]
     });
-    const raw = msg.content[0].text;
+    const raw = getText(msg);
     let parsed;
     try {
       parsed = JSON.parse(raw.replace(/```json|```/g, '').trim());
@@ -482,7 +485,7 @@ app.post('/api/exchange/judge', async (req, res) => {
       system: 'You are a precise scoring judge for the Pointspective benchmark. You evaluate participant responses and return only valid JSON as instructed. No markdown, no preamble.',
       messages: [{ role: 'user', content: judgePrompt }]
     });
-    const raw = msg.content[0].text;
+    const raw = getText(msg);
     let parsed;
     try {
       parsed = JSON.parse(raw.replace(/```json|```/g, '').trim());
