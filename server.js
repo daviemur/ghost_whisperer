@@ -13,7 +13,14 @@ const SHEETS_URL = process.env.SHEETS_URL || 'https://script.google.com/macros/s
 const anthropic = new Anthropic();
 
 // Newer models may return non-text blocks (e.g. thinking) before the text block.
-const getText = (msg) => (msg.content.find(b => b.type === 'text') || {}).text || '';
+const getText = (msg) => {
+  const block = msg.content.find(b => b.type === 'text');
+  if (!block) {
+    console.error('No text block in response:', JSON.stringify({ model: msg.model, stop_reason: msg.stop_reason, types: msg.content.map(b => b.type), usage: msg.usage }));
+    throw new Error('Model returned no text (stop_reason: ' + msg.stop_reason + ')');
+  }
+  return block.text;
+};
 
 
 app.use(express.json({ limit: '25mb' }));
